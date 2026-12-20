@@ -21,5 +21,12 @@ fn main() {
     // 03: duplicate still succeeds even when full
     let r3 = messaging_outbox::enqueue_once(ob, true, "order-2");
     assert(r3.ok && r3.duplicate && r3.seq == 2);
+    // diagnostic coverage
+    assert(messaging_outbox::outbox_diagnostic(0) == "ok");
+    assert(messaging_outbox::outbox_diagnostic(1) == "active_transaction_required");
+    assert(messaging_outbox::outbox_diagnostic(2) == "empty_idempotency_key");
+    assert(messaging_outbox::outbox_diagnostic(3) == "outbox_capacity_full");
+    assert(messaging_outbox::outbox_diagnostic(99) == "unknown_outbox_error");
+    assert(messaging_outbox::outbox_diagnostic(-1) == "unknown_outbox_error");
     print("E2E OK");
 }
