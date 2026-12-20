@@ -1,9 +1,35 @@
 # k-messaging-outbox
 
-**规划中 · Planned** · K0572 · P3 · [MIT](LICENSE)
+K0572 · 事务发件箱 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
-K 语言的事务发件箱库，属于「网络服务 / 消息系统」。当前提供设计和验收计划，尚无可导入实现或已通过的测试。
+事务发件箱幂等入队：强制活跃事务上下文、按幂等键去重防重复投递及有界发件箱容量保护。
 
-[独立设计](DESIGN.md) · [接口规划](API.md) · [验收用例](ACCEPTANCE.md) · [同领域清单](https://github.com/kense-labs/kense/tree/main/ecosystem/tracks/messaging.md) · [生态主仓库](https://github.com/kense-labs/kense/tree/main/ecosystem)
+## 架构与安装
 
-This is a proposed K library. No runtime or release is available yet.
+根门面 [`messaging_outbox.k`](messaging_outbox.k) 暴露公开类型与 API，核心实现隔离在 [`internal/`](internal/) 目录。
+
+在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import messaging_outbox;`：
+
+```sh
+k add kense-labs/k-messaging-outbox --version "^0.1.0"
+k lock
+k audit
+```
+
+## 本地验证与版本演进
+
+[实现](messaging_outbox.k) · [端到端测试](tests/e2e.k) · [形式化验证与反例](verification/README.md) · [变更日志](CHANGELOG.md)
+
+```sh
+k task ci
+# 或分步执行：
+k install --locked --offline
+k test --locked --offline
+k verify
+k build --locked --offline
+k publish --dry-run
+```
+
+验证域：活跃/无事务标志、首次与重复幂等键、空键拒绝及发件箱满表边界组合。
+
+[设计](DESIGN.md)、[接口草案](API.md)与[验收规划](ACCEPTANCE.md)保留立项约定；版本演进遵循 [SemVer 2.0.0](https://github.com/kense-labs/kense/blob/main/ecosystem/VERSIONING.md)。
