@@ -1,6 +1,6 @@
 namespace messaging_outbox;
 import std;
-import .internal.core;
+import .internal.messaging_outbox_core;
 
 struct OutboxTable {
     keys:     u64[16] = [0; 16],
@@ -36,7 +36,7 @@ fn enqueue_once(ob: OutboxTable&, in_tx: bool, idem_key: const u8[:]) -> Enqueue
     if idem_key.len == 0 {
         return EnqueueResult { ok: false, rc: 2, .. };
     }
-    let kh = core::key_hash(idem_key);
+    let kh = messaging_outbox_core::key_hash(idem_key);
     for i in ob.count {
         if ob.keys[i] == kh {
             return EnqueueResult { ok: true, rc: 0, seq: ob.seqs[i], duplicate: true };

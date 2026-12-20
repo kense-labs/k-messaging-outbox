@@ -1,4 +1,4 @@
-namespace core;
+namespace messaging_outbox_core;
 import std;
 
 fn key_hash(s: const u8[:]) -> u64 {
