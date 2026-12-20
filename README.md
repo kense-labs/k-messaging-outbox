@@ -1,6 +1,6 @@
 # k-messaging-outbox
 
-K0572 · 事务发件箱 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0572 · 事务发件箱 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 事务发件箱幂等入队：强制活跃事务上下文、按幂等键去重防重复投递及有界发件箱容量保护。
 
@@ -11,7 +11,7 @@ K0572 · 事务发件箱 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import messaging_outbox;`：
 
 ```sh
-k add kense-labs/k-messaging-outbox --version "^0.1.0"
+k add kense-labs/k-messaging-outbox --version "^0.1.1"
 k lock
 k audit
 ```
