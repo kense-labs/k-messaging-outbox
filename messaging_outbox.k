@@ -16,12 +16,12 @@ struct EnqueueResult {
     duplicate: bool = false,
 }
 
-fn new_outbox(capacity: i64) -> OutboxTable {
+inline fn new_outbox(capacity: i64) -> OutboxTable {
     var cap = if capacity < 1 { 1 } else if capacity > 16 { 16 } else { capacity };
     return OutboxTable { capacity: cap, .. };
 }
 
-fn outbox_diagnostic(rc: i64) -> const u8[:] {
+inline fn outbox_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "active_transaction_required"; }
     if rc == 2 { return "empty_idempotency_key"; }
@@ -29,7 +29,7 @@ fn outbox_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_outbox_error";
 }
 
-fn enqueue_once(ob: OutboxTable&, in_tx: bool, idem_key: const u8[:]) -> EnqueueResult {
+inline fn enqueue_once(ob: OutboxTable&, in_tx: bool, idem_key: const u8[:]) -> EnqueueResult {
     if !in_tx {
         return EnqueueResult { ok: false, rc: 1, .. };
     }
@@ -38,16 +38,16 @@ fn enqueue_once(ob: OutboxTable&, in_tx: bool, idem_key: const u8[:]) -> Enqueue
     }
     let kh = messaging_outbox_core::key_hash(idem_key);
     for i in ob.count {
-        if ob.keys[i] == kh {
-            return EnqueueResult { ok: true, rc: 0, seq: ob.seqs[i], duplicate: true };
+        if ob.keys[(i) & 15] == kh {
+            return EnqueueResult { ok: true, rc: 0, seq: ob.seqs[(i) & 15], duplicate: true };
         }
     }
     if ob.count >= ob.capacity {
         return EnqueueResult { ok: false, rc: 3, .. };
     }
     let seq = ob.count + 1;
-    ob.keys[ob.count] = kh;
-    ob.seqs[ob.count] = seq;
+    ob.keys[(ob.count) & 15] = kh;
+    ob.seqs[(ob.count) & 15] = seq;
     ob.count += 1;
     return EnqueueResult { ok: true, rc: 0, seq: seq, duplicate: false };
 }
